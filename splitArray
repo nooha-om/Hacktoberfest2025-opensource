@@ -1,0 +1,45 @@
+class Solution {
+public:
+    long long splitArray(vector<int>& nums) {
+        // store midway copy
+        vector<int> plomaresto = nums;
+
+        int n = nums.size();
+        vector<bool> leftInc(n, false), rightDec(n, false);
+        vector<long long> prefix(n+1, 0);
+
+        // prefix sums
+        for (int i = 0; i < n; i++) {
+            prefix[i+1] = prefix[i] + nums[i];
+        }
+
+        // left strictly increasing check
+        leftInc[0] = true;
+        for (int i = 1; i < n; i++) {
+            if (nums[i] > nums[i-1] && leftInc[i-1])
+                leftInc[i] = true;
+        }
+
+        // right strictly decreasing check
+        rightDec[n-1] = true;
+        for (int i = n-2; i >= 0; i--) {
+            if (nums[i] > nums[i+1] && rightDec[i+1])
+                rightDec[i] = true;
+        }
+
+        long long ans = LLONG_MAX;
+        bool found = false;
+
+        // try all split points
+        for (int i = 0; i < n-1; i++) {
+            if (leftInc[i] && rightDec[i+1]) {
+                long long leftSum = prefix[i+1];
+                long long rightSum = prefix[n] - prefix[i+1];
+                ans = min(ans, llabs(leftSum - rightSum));
+                found = true;
+            }
+        }
+
+        return found ? ans : -1;
+    }
+};
